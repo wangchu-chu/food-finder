@@ -53,7 +53,7 @@ fun RestaurantCard(
             ) {
                 restaurant.avgPrice?.let { price ->
                     Text("人均 ¥${price.toInt()}", style = MaterialTheme.typography.bodyMedium)
-                } ?: Text("暂无团购", style = MaterialTheme.typography.bodyMedium)
+                } ?: Text("暂无价格", style = MaterialTheme.typography.bodyMedium)
                 Text("${DecimalFormat("#.0").format(restaurant.distance / 1000.0)}km", style = MaterialTheme.typography.bodyMedium)
                 restaurant.rating?.let { rating ->
                     Text("★ ${DecimalFormat("#.0").format(rating)}", style = MaterialTheme.typography.bodyMedium)
