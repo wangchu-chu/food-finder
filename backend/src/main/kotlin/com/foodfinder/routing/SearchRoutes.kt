@@ -34,10 +34,18 @@ fun Application.registerSearchRoutes() {
 
             val restaurants = try {
                 withContext(Dispatchers.IO) {
-                    AmapService.searchNearby(request.lat, request.lng, request.radius, request.category)
+                    val results = AmapService.searchNearby(request.lat, request.lng, request.radius, request.category)
+
+                    if (results.isNotEmpty()) {
+                        RestaurantDao.insertBatch(results)
+                    }
+
+                    return@withContext results
                 }
             } catch (e: Exception) {
-                RestaurantDao.search(request.lat, request.lng, request.radius, request.category)
+                withContext(Dispatchers.IO) {
+                    RestaurantDao.search(request.lat, request.lng, request.radius, request.category)
+                }
             }
 
             if (restaurants.isEmpty()) {
@@ -45,14 +53,16 @@ fun Application.registerSearchRoutes() {
                 return@post
             }
 
-            RestaurantDao.insertBatch(restaurants)
-
-            var ranked = RankingService.rank(restaurants, request.budget, request.lat, request.lng)
+            var ranked = withContext(Dispatchers.IO) {
+                RankingService.rank(restaurants, request.budget, request.lat, request.lng)
+            }
             var didExpand = false
 
             if (ranked.isEmpty() || ranked.all { it.score < 30 }) {
                 val expandedBudget = request.budget * 1.3
-                ranked = RankingService.rank(restaurants, expandedBudget, request.lat, request.lng)
+                ranked = withContext(Dispatchers.IO) {
+                    RankingService.rank(restaurants, expandedBudget, request.lat, request.lng)
+                }
                 didExpand = true
             }
 
