@@ -18,6 +18,20 @@ fun Application.registerSearchRoutes() {
     routing {
         post("/api/search") {
             val request = call.receive<SearchRequest>()
+
+            if (request.lat < -90 || request.lat > 90 || request.lng < -180 || request.lng > 180) {
+                call.respond(mapOf("error" to "invalid coordinates"))
+                return@post
+            }
+            if (request.budget <= 0 || request.budget > 100000) {
+                call.respond(mapOf("error" to "invalid budget"))
+                return@post
+            }
+            if (request.radius !in listOf(1000, 3000, 5000)) {
+                call.respond(mapOf("error" to "invalid radius, must be 1000, 3000, or 5000"))
+                return@post
+            }
+
             val restaurants = try {
                 withContext(Dispatchers.IO) {
                     AmapService.searchNearby(request.lat, request.lng, request.radius, request.category)
