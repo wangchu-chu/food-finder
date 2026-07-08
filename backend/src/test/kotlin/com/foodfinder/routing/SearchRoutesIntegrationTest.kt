@@ -25,7 +25,7 @@ class SearchRoutesIntegrationTest {
             contentType(ContentType.Application.Json)
             setBody("""{"lat":999,"lng":0,"budget":50,"radius":1000}""")
         }
-        assertEquals(HttpStatusCode.OK, response.status)
+        assertEquals(HttpStatusCode.BadRequest, response.status)
         assertTrue(response.bodyAsText().contains("error"))
     }
 
