@@ -4,11 +4,12 @@ import com.foodfinder.model.Restaurant
 import kotlin.test.Test
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
 
 class AmapServiceTest {
 
     @Test
-    suspend fun `searchNearby returns restaurant list for known location`() {
+    fun `searchNearby returns restaurant list for known location`() = runBlocking {
         val results = AmapService.searchNearby(
             lat = 39.9042,
             lng = 116.4074,
@@ -25,7 +26,7 @@ class AmapServiceTest {
     }
 
     @Test
-    suspend fun `searchNearby returns empty list when no restaurants nearby`() {
+    fun `searchNearby returns empty list when no restaurants nearby`() = runBlocking {
         val results = AmapService.searchNearby(
             lat = 0.0,
             lng = 0.0,

@@ -1,0 +1,66 @@
+package com.foodfinder.routing
+
+import com.foodfinder.data.GroupDealDao
+import com.foodfinder.data.RestaurantDao
+import com.foodfinder.model.RestaurantResult
+import com.foodfinder.model.SearchRequest
+import com.foodfinder.model.SearchResponse
+import com.foodfinder.service.AmapService
+import com.foodfinder.service.RankingService
+import io.ktor.server.application.*
+import io.ktor.server.request.*
+import io.ktor.server.response.*
+import io.ktor.server.routing.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+fun Application.registerSearchRoutes() {
+    routing {
+        post("/api/search") {
+            val request = call.receive<SearchRequest>()
+            val restaurants = try {
+                withContext(Dispatchers.IO) {
+                    AmapService.searchNearby(request.lat, request.lng, request.radius, request.category)
+                }
+            } catch (e: Exception) {
+                RestaurantDao.search(request.lat, request.lng, request.radius, request.category)
+            }
+
+            if (restaurants.isEmpty()) {
+                call.respond(SearchResponse(emptyList(), 0, expandedBudget = false))
+                return@post
+            }
+
+            RestaurantDao.insertBatch(restaurants)
+
+            var ranked = RankingService.rank(restaurants, request.budget, request.lat, request.lng)
+            var didExpand = false
+
+            if (ranked.isEmpty() || ranked.all { it.score < 30 }) {
+                val expandedBudget = request.budget * 1.3
+                ranked = RankingService.rank(restaurants, expandedBudget, request.lat, request.lng)
+                didExpand = true
+            }
+
+            val results = ranked.map { rr ->
+                val deals = rr.deals
+                RestaurantResult(
+                    id = rr.restaurant.amapId,
+                    name = rr.restaurant.name,
+                    category = rr.restaurant.category,
+                    avgPrice = rr.restaurant.avgPrice,
+                    distance = rr.distance,
+                    rating = rr.restaurant.rating,
+                    lat = rr.restaurant.lat,
+                    lng = rr.restaurant.lng,
+                    address = rr.restaurant.address,
+                    hasGroupDeal = deals.isNotEmpty(),
+                    lowestDealPrice = deals.minOfOrNull { it.price },
+                    dealPlatform = deals.firstOrNull()?.platform
+                )
+            }
+
+            call.respond(SearchResponse(results, results.size, expandedBudget = didExpand))
+        }
+    }
+}
