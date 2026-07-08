@@ -7,6 +7,8 @@ import com.foodfinder.model.SearchRequest
 import com.foodfinder.model.SearchResponse
 import com.foodfinder.service.AmapService
 import com.foodfinder.service.RankingService
+import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
@@ -20,15 +22,15 @@ fun Application.registerSearchRoutes() {
             val request = call.receive<SearchRequest>()
 
             if (request.lat < -90 || request.lat > 90 || request.lng < -180 || request.lng > 180) {
-                call.respond(mapOf("error" to "invalid coordinates"))
+                call.respondText("{\"error\":\"invalid coordinates\"}", ContentType.Application.Json, HttpStatusCode.BadRequest)
                 return@post
             }
             if (request.budget <= 0 || request.budget > 100000) {
-                call.respond(mapOf("error" to "invalid budget"))
+                call.respondText("{\"error\":\"invalid budget\"}", ContentType.Application.Json, HttpStatusCode.BadRequest)
                 return@post
             }
             if (request.radius !in listOf(1000, 3000, 5000)) {
-                call.respond(mapOf("error" to "invalid radius, must be 1000, 3000, or 5000"))
+                call.respondText("{\"error\":\"invalid radius, must be 1000, 3000, or 5000\"}", ContentType.Application.Json, HttpStatusCode.BadRequest)
                 return@post
             }
 
