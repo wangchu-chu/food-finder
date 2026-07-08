@@ -62,8 +62,17 @@ fun Application.registerSearchRoutes() {
 
             if (ranked.isEmpty() || ranked.all { it.score < 30 }) {
                 val expandedBudget = request.budget * 1.3
-                ranked = withContext(Dispatchers.IO) {
+                val upRanked = withContext(Dispatchers.IO) {
                     RankingService.rank(restaurants, expandedBudget, request.lat, request.lng)
+                }
+                if (upRanked.isEmpty() || upRanked.all { it.score < 30 }) {
+                    val downBudget = request.budget * 0.7
+                    val downRanked = withContext(Dispatchers.IO) {
+                        RankingService.rank(restaurants, downBudget, request.lat, request.lng)
+                    }
+                    ranked = if (downRanked.size >= upRanked.size) downRanked else upRanked
+                } else {
+                    ranked = upRanked
                 }
                 didExpand = true
             }
