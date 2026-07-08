@@ -24,4 +24,8 @@ object LocationHelper {
             }
         }
     }
+
+    suspend fun geocode(address: String): Pair<Double, Double>? {
+        return null
+    }
 }
