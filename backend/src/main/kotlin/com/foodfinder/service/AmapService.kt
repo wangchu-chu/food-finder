@@ -36,7 +36,6 @@ object AmapService {
             parameter("location", location)
             parameter("radius", radius)
             parameter("keywords", keywords)
-            parameter("types", "050000|060000|070000|080000|100000")
             parameter("offset", 25)
             parameter("page", page)
             parameter("extensions", "all")
@@ -46,22 +45,26 @@ object AmapService {
         val json = Json.parseToJsonElement(body)
         val pois = json.jsonObject["pois"]?.jsonArray ?: return emptyList()
 
-        return pois.map { poi ->
-            val obj = poi.jsonObject
-            val bizExt = obj["biz_ext"]?.jsonObject
-            val deepInfo = obj["deep_info"]?.jsonObject
-            Restaurant(
-                amapId = obj["id"]?.jsonPrimitive?.content ?: "",
-                name = obj["name"]?.jsonPrimitive?.content ?: "",
-                category = obj["type"]?.jsonPrimitive?.content?.let { mapAmapType(it) } ?: "other",
-                avgPrice = bizExt?.get("cost")?.jsonPrimitive?.contentOrNull?.toDoubleOrNull(),
-                rating = bizExt?.get("rating")?.jsonPrimitive?.contentOrNull?.toDoubleOrNull(),
-                lat = parseCoord(obj["location"]?.jsonPrimitive?.content, 1),
-                lng = parseCoord(obj["location"]?.jsonPrimitive?.content, 0),
-                address = obj["address"]?.jsonPrimitive?.content ?: "",
-                phone = deepInfo?.get("tel")?.jsonPrimitive?.contentOrNull,
-                openHours = deepInfo?.get("opentime")?.jsonPrimitive?.contentOrNull
-            )
+        return pois.mapNotNull { poi ->
+            try {
+                val obj = poi.jsonObject
+                val bizExt = (obj["biz_ext"] as? JsonObject)
+                val deepInfo = (obj["deep_info"] as? JsonObject)
+                Restaurant(
+                    amapId = (obj["id"] as? JsonPrimitive)?.content ?: "",
+                    name = (obj["name"] as? JsonPrimitive)?.content ?: "",
+                    category = (obj["type"] as? JsonPrimitive)?.content?.let { mapAmapType(it) } ?: "other",
+                    avgPrice = bizExt?.get("cost")?.jsonPrimitive?.contentOrNull?.toDoubleOrNull(),
+                    rating = bizExt?.get("rating")?.jsonPrimitive?.contentOrNull?.toDoubleOrNull(),
+                    lat = parseCoord((obj["location"] as? JsonPrimitive)?.content, 1),
+                    lng = parseCoord((obj["location"] as? JsonPrimitive)?.content, 0),
+                    address = (obj["address"] as? JsonPrimitive)?.content ?: "",
+                    phone = deepInfo?.get("tel")?.jsonPrimitive?.contentOrNull,
+                    openHours = deepInfo?.get("opentime")?.jsonPrimitive?.contentOrNull
+                )
+            } catch (e: Exception) {
+                null
+            }
         }
     }
 
