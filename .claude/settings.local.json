@@ -3,7 +3,19 @@
     "allow": [
       "Bash(git init *)",
       "Bash(git add *)",
-      "Bash(git commit -m 'docs: add nearby food finder design spec *)"
+      "Bash(git commit -m 'docs: add nearby food finder design spec *)",
+      "Bash(git commit -m 'docs: add implementation plan for nearby food finder *)",
+      "Bash(choco install *)",
+      "Bash(curl -sL \"https://raw.githubusercontent.com/gradle/gradle/v8.5.0/gradle/wrapper/gradle-wrapper.jar\" -o /tmp/gradle-wrapper.jar)",
+      "Read(//tmp/**)",
+      "Bash(rm /tmp/gradle-wrapper.jar)",
+      "Bash(curl -sL \"https://services.gradle.org/distributions/gradle-8.5-bin.zip\" -o /tmp/gradle-8.5-bin.zip --connect-timeout 30 --max-time 120)",
+      "Bash(chmod +x \"c:/Users/21174/Desktop/lab_test5/backend/gradlew\")",
+      "Bash(java -version)",
+      "Bash(./gradlew.bat build *)",
+      "Bash(curl -s -o \"c:/Users/21174/Desktop/lab_test5/backend/gradle/wrapper/gradle-wrapper.jar\" \"https://raw.githubusercontent.com/gradle/gradle/v8.5.0/gradle/wrapper/gradle-wrapper.jar\")",
+      "Bash(git commit -m 'feat: scaffold Ktor backend project *)",
+      "Bash(./gradlew build *)"
     ]
   }
 }

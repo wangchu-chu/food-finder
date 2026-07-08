@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 class AmapServiceTest {
 
     @Test
-    fun `searchNearby returns restaurant list for known location`() {
+    suspend fun `searchNearby returns restaurant list for known location`() {
         val results = AmapService.searchNearby(
             lat = 39.9042,
             lng = 116.4074,
@@ -25,7 +25,7 @@ class AmapServiceTest {
     }
 
     @Test
-    fun `searchNearby returns empty list when no restaurants nearby`() {
+    suspend fun `searchNearby returns empty list when no restaurants nearby`() {
         val results = AmapService.searchNearby(
             lat = 0.0,
             lng = 0.0,
