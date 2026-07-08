@@ -21,6 +21,7 @@ val CATEGORY_LIST = listOf(
     "drinks" to "饮品"
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoryChips(
     selected: String?,

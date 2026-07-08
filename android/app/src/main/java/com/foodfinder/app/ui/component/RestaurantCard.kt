@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.sp
 import com.foodfinder.app.data.api.dto.RestaurantResultDto
 import java.text.DecimalFormat
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RestaurantCard(
     restaurant: RestaurantResultDto,
