@@ -30,13 +30,17 @@ object PriceUpdateScheduler {
     }
 
     private suspend fun runUpdate() {
-        GroupDealDao.clearAll()
-        val restaurants = RestaurantDao.search(0.0, 0.0, Int.MAX_VALUE, null)
-        for (restaurant in restaurants) {
-            val deals = PriceScraperService.scrapePrices(restaurant)
-            for (deal in deals) {
-                GroupDealDao.insert(deal, restaurant.amapId)
+        try {
+            GroupDealDao.clearAll()
+            val restaurants = RestaurantDao.search(0.0, 0.0, Int.MAX_VALUE, null)
+            for (restaurant in restaurants) {
+                val deals = PriceScraperService.scrapePrices(restaurant)
+                for (deal in deals) {
+                    GroupDealDao.insert(deal, restaurant.amapId)
+                }
             }
+        } catch (e: Exception) {
+            println("PriceUpdateScheduler error: ${e.message}")
         }
     }
 }
