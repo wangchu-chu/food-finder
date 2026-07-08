@@ -29,7 +29,11 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
 
     fun fetchLocation() {
         viewModelScope.launch {
-            val loc = LocationHelper.getCurrentLocation(getApplication())
+            val loc = try {
+                LocationHelper.getCurrentLocation(getApplication())
+            } catch (e: Exception) {
+                null
+            }
             if (loc != null) {
                 _uiState.value = _uiState.value.copy(
                     currentLat = loc.first,
