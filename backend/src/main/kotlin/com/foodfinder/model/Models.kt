@@ -29,6 +29,7 @@ data class RestaurantResult(
     val lat: Double,
     val lng: Double,
     val address: String,
+    val photoUrl: String?,
     val hasGroupDeal: Boolean,
     val lowestDealPrice: Double?,
     val dealPlatform: String?
@@ -41,6 +42,8 @@ data class RestaurantDetail(
     val category: String,
     val avgPrice: Double?,
     val rating: Double?,
+    val photoUrl: String?,
+    val allPhotos: List<String>,
     val lat: Double,
     val lng: Double,
     val address: String,
@@ -66,6 +69,8 @@ data class Restaurant(
     val lat: Double,
     val lng: Double,
     val address: String,
+    val photoUrl: String? = null,
+    val allPhotos: List<String> = emptyList(),
     val phone: String?,
     val openHours: String?
 )

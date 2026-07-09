@@ -29,43 +29,51 @@ object AmapService {
         page: Int = 1
     ): List<Restaurant> {
         val location = "$lng,$lat"
-        val keywords = category?.let { categoryMapping[it] } ?: "餐饮|美食"
+        val keywords = category?.let { categoryMapping[it] } ?: ""
 
-        val response: HttpResponse = client.get("${AppConfig.AMAP_BASE_URL}/place/around") {
-            parameter("key", AppConfig.AMAP_API_KEY)
-            parameter("location", location)
-            parameter("radius", radius)
-            parameter("keywords", keywords)
-            parameter("offset", 25)
-            parameter("page", page)
-            parameter("extensions", "all")
-        }
+        val allResults = mutableListOf<Restaurant>()
+        for (p in 1..3) {
+            val response: HttpResponse = client.get("${AppConfig.AMAP_BASE_URL}/place/around") {
+                parameter("key", AppConfig.AMAP_API_KEY)
+                parameter("location", location)
+                parameter("radius", radius)
+                if (keywords.isNotEmpty()) parameter("keywords", keywords)
+                parameter("types", "050000")
+                parameter("offset", 25)
+                parameter("page", p)
+                parameter("extensions", "all")
+            }
 
-        val body = response.bodyAsText()
-        val json = Json.parseToJsonElement(body)
-        val pois = json.jsonObject["pois"]?.jsonArray ?: return emptyList()
+            val body = response.bodyAsText()
+            val json = Json.parseToJsonElement(body)
+            val pois = json.jsonObject["pois"]?.jsonArray ?: continue
 
-        return pois.mapNotNull { poi ->
-            try {
-                val obj = poi.jsonObject
-                val bizExt = (obj["biz_ext"] as? JsonObject)
-                val deepInfo = (obj["deep_info"] as? JsonObject)
-                Restaurant(
-                    amapId = (obj["id"] as? JsonPrimitive)?.content ?: "",
-                    name = (obj["name"] as? JsonPrimitive)?.content ?: "",
-                    category = (obj["type"] as? JsonPrimitive)?.content?.let { mapAmapType(it) } ?: "other",
-                    avgPrice = bizExt?.get("cost")?.jsonPrimitive?.contentOrNull?.toDoubleOrNull(),
-                    rating = bizExt?.get("rating")?.jsonPrimitive?.contentOrNull?.toDoubleOrNull(),
-                    lat = parseCoord((obj["location"] as? JsonPrimitive)?.content, 1),
-                    lng = parseCoord((obj["location"] as? JsonPrimitive)?.content, 0),
-                    address = (obj["address"] as? JsonPrimitive)?.content ?: "",
-                    phone = deepInfo?.get("tel")?.jsonPrimitive?.contentOrNull,
-                    openHours = deepInfo?.get("opentime")?.jsonPrimitive?.contentOrNull
-                )
-            } catch (e: Exception) {
-                null
+            pois.forEach { poi ->
+                try {
+                    val obj = poi.jsonObject
+                    val bizExt = (obj["biz_ext"] as? JsonObject)
+                    val deepInfo = (obj["deep_info"] as? JsonObject)
+                    val photos = obj["photos"] as? JsonArray
+                    val photoUrl = photos?.firstOrNull()?.jsonObject?.get("url")?.jsonPrimitive?.contentOrNull
+                    val allPhotoUrls = photos?.mapNotNull { it.jsonObject["url"]?.jsonPrimitive?.contentOrNull } ?: emptyList()
+                    allResults.add(Restaurant(
+                        amapId = (obj["id"] as? JsonPrimitive)?.content ?: "",
+                        name = (obj["name"] as? JsonPrimitive)?.content ?: "",
+                        category = (obj["type"] as? JsonPrimitive)?.content?.let { mapAmapType(it) } ?: "other",
+                        avgPrice = bizExt?.get("cost")?.jsonPrimitive?.contentOrNull?.toDoubleOrNull(),
+                        rating = bizExt?.get("rating")?.jsonPrimitive?.contentOrNull?.toDoubleOrNull(),
+                        lat = parseCoord((obj["location"] as? JsonPrimitive)?.content, 1),
+                        lng = parseCoord((obj["location"] as? JsonPrimitive)?.content, 0),
+                        address = (obj["address"] as? JsonPrimitive)?.content ?: "",
+                        photoUrl = photoUrl,
+                        allPhotos = allPhotoUrls,
+                        phone = deepInfo?.get("tel")?.jsonPrimitive?.contentOrNull,
+                        openHours = deepInfo?.get("opentime")?.jsonPrimitive?.contentOrNull
+                    ))
+                } catch (_: Exception) { }
             }
         }
+        return allResults
     }
 
     suspend fun geocode(address: String): Pair<Double, Double>? {

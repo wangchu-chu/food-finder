@@ -9,6 +9,8 @@ data class RestaurantDetailDto(
     val category: String,
     val avgPrice: Double?,
     val rating: Double?,
+    val photoUrl: String?,
+    val allPhotos: List<String>,
     val lat: Double,
     val lng: Double,
     val address: String,

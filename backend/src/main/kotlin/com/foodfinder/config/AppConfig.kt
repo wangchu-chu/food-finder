@@ -1,9 +1,9 @@
 package com.foodfinder.config
 
 object AppConfig {
-    const val AMAP_API_KEY = "c648163f763f3155beb59cc0b53ca118"
+    const val AMAP_API_KEY = "YOUR_AMAP_API_KEY"
     const val DB_PATH = "foodfinder.db"
-    const val SERVER_PORT = 8080
+    const val SERVER_PORT = 9090
     const val AMAP_BASE_URL = "https://restapi.amap.com/v3"
 
     val CATEGORIES = mapOf(

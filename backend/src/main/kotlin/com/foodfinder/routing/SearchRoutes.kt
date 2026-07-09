@@ -29,8 +29,8 @@ fun Application.registerSearchRoutes() {
                 call.respondText("{\"error\":\"invalid budget\"}", ContentType.Application.Json, HttpStatusCode.BadRequest)
                 return@post
             }
-            if (request.radius !in listOf(1000, 3000, 5000)) {
-                call.respondText("{\"error\":\"invalid radius, must be 1000, 3000, or 5000\"}", ContentType.Application.Json, HttpStatusCode.BadRequest)
+            if (request.radius <= 0 || request.radius > 50000) {
+                call.respondText("{\"error\":\"invalid radius, must be 1-50000\"}", ContentType.Application.Json, HttpStatusCode.BadRequest)
                 return@post
             }
 
@@ -89,6 +89,7 @@ fun Application.registerSearchRoutes() {
                     lat = rr.restaurant.lat,
                     lng = rr.restaurant.lng,
                     address = rr.restaurant.address,
+                    photoUrl = rr.restaurant.photoUrl,
                     hasGroupDeal = deals.isNotEmpty(),
                     lowestDealPrice = deals.minOfOrNull { it.price },
                     dealPlatform = deals.firstOrNull()?.platform

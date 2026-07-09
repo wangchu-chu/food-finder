@@ -7,8 +7,8 @@ object RestaurantDao {
 
     fun insert(restaurant: Restaurant) {
         val sql = """
-            INSERT OR REPLACE INTO restaurants (amap_id, name, category, avg_price, rating, lat, lng, address, phone, open_hours)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT OR REPLACE INTO restaurants (amap_id, name, category, avg_price, rating, photo_url, lat, lng, address, phone, open_hours)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """.trimIndent()
         Database.getConnection().prepareStatement(sql).use { stmt ->
             stmt.setString(1, restaurant.amapId)
@@ -16,19 +16,20 @@ object RestaurantDao {
             stmt.setString(3, restaurant.category)
             stmt.setObject(4, restaurant.avgPrice)
             stmt.setObject(5, restaurant.rating)
-            stmt.setDouble(6, restaurant.lat)
-            stmt.setDouble(7, restaurant.lng)
-            stmt.setString(8, restaurant.address)
-            stmt.setString(9, restaurant.phone)
-            stmt.setString(10, restaurant.openHours)
+            stmt.setString(6, restaurant.allPhotos.joinToString("|"))
+            stmt.setDouble(7, restaurant.lat)
+            stmt.setDouble(8, restaurant.lng)
+            stmt.setString(9, restaurant.address)
+            stmt.setString(10, restaurant.phone)
+            stmt.setString(11, restaurant.openHours)
             stmt.executeUpdate()
         }
     }
 
     fun insertBatch(restaurants: List<Restaurant>) {
         val sql = """
-            INSERT OR REPLACE INTO restaurants (amap_id, name, category, avg_price, rating, lat, lng, address, phone, open_hours)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT OR REPLACE INTO restaurants (amap_id, name, category, avg_price, rating, photo_url, lat, lng, address, phone, open_hours)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """.trimIndent()
         Database.getConnection().prepareStatement(sql).use { stmt ->
             for (r in restaurants) {
@@ -37,11 +38,12 @@ object RestaurantDao {
                 stmt.setString(3, r.category)
                 stmt.setObject(4, r.avgPrice)
                 stmt.setObject(5, r.rating)
-                stmt.setDouble(6, r.lat)
-                stmt.setDouble(7, r.lng)
-                stmt.setString(8, r.address)
-                stmt.setString(9, r.phone)
-                stmt.setString(10, r.openHours)
+                stmt.setString(6, r.allPhotos.joinToString("|"))
+                stmt.setDouble(7, r.lat)
+                stmt.setDouble(8, r.lng)
+                stmt.setString(9, r.address)
+                stmt.setString(10, r.phone)
+                stmt.setString(11, r.openHours)
                 stmt.addBatch()
             }
             stmt.executeBatch()
@@ -94,6 +96,8 @@ object RestaurantDao {
             category = rs.getString("category"),
             avgPrice = rs.getDouble("avg_price").takeIf { !rs.wasNull() },
             rating = rs.getDouble("rating").takeIf { !rs.wasNull() },
+            photoUrl = rs.getString("photo_url")?.split("|")?.firstOrNull()?.takeIf { it.isNotEmpty() },
+            allPhotos = rs.getString("photo_url")?.split("|")?.filter { it.isNotEmpty() } ?: emptyList(),
             lat = rs.getDouble("lat"),
             lng = rs.getDouble("lng"),
             address = rs.getString("address"),

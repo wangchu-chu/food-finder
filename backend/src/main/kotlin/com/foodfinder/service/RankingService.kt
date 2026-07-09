@@ -4,7 +4,6 @@ import com.foodfinder.data.GroupDealDao
 import com.foodfinder.model.GroupDeal
 import com.foodfinder.model.Restaurant
 import kotlin.math.abs
-import kotlin.math.exp
 
 object RankingService {
     private const val RADIUS_EARTH = 6371000.0
@@ -30,29 +29,23 @@ object RankingService {
         var totalScore = 0.0
 
         val avgPrice = restaurant.avgPrice
+        val budgetForCalc = budget.coerceAtLeast(1.0)
+
         if (avgPrice != null && avgPrice > 0) {
-            val priceDiff = abs(avgPrice - budget) / budget.coerceAtLeast(1.0)
-            val priceScore = 100.0 * exp(-priceDiff)
+            val priceDiff = abs(avgPrice - budget) / budgetForCalc
+            val priceScore = (100.0 - priceDiff * 100.0).coerceAtLeast(0.0)
             totalScore += priceScore * 0.4
         } else {
-            totalScore += 50.0 * 0.4
+            totalScore += 30.0 * 0.4
         }
 
         val distanceKm = distance / 1000.0
-        val distanceScore = 100.0 * exp(-distanceKm / 2.0)
-        totalScore += distanceScore * 0.3
-
-        if (deals.isNotEmpty()) {
-            val lowestDeal = deals.minOf { it.price }
-            val discount = if (lowestDeal > 0 && avgPrice != null && avgPrice > 0) {
-                (1.0 - lowestDeal / avgPrice).coerceIn(0.0, 1.0)
-            } else 0.3
-            totalScore += discount * 100.0 * 0.2
-        }
+        val distanceScore = (100.0 - distanceKm * 20.0).coerceIn(0.0, 100.0)
+        totalScore += distanceScore * 0.4
 
         val rating = restaurant.rating ?: 3.0
         val ratingScore = (rating / 5.0) * 100.0
-        totalScore += ratingScore * 0.1
+        totalScore += ratingScore * 0.2
 
         return totalScore
     }

@@ -1,8 +1,30 @@
+# Gradle
 .gradle/
 build/
-*.class
-*.jar
-*.log
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
 .idea/
 *.iml
-out/
+.vscode/
+
+# Android
+android/local.properties
+android/app/build/
+android/.gradle/
+
+# Backend
+backend/build/
+backend/bin/
+backend/*.db
+
+# ngrok
+ngrok.exe
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Superpowers
+.superpowers/
+.claude/

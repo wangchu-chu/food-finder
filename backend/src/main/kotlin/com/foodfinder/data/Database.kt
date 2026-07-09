@@ -27,6 +27,7 @@ object Database {
                     category TEXT NOT NULL,
                     avg_price REAL,
                     rating REAL,
+                    photo_url TEXT,
                     lat REAL NOT NULL,
                     lng REAL NOT NULL,
                     address TEXT NOT NULL,
@@ -35,6 +36,11 @@ object Database {
                     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
                 )
             """.trimIndent())
+
+            // migrate existing tables that lack photo_url
+            try {
+                stmt.executeUpdate("ALTER TABLE restaurants ADD COLUMN photo_url TEXT")
+            } catch (_: Exception) {}
 
             stmt.executeUpdate("""
                 CREATE TABLE IF NOT EXISTS group_deals (

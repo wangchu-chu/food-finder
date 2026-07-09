@@ -12,7 +12,7 @@ class RestaurantRepository(private val cacheDao: SearchCacheDao) {
     suspend fun search(lat: Double, lng: Double, budget: Double, radius: Int, category: String?): SearchResponseDto {
         val request = SearchRequestDto(lat, lng, budget, radius, category)
         return try {
-            val response = ApiClient.api.search(request)
+            val response = ApiClient.requireApi().search(request)
             cacheResults(response, lat, lng, budget, radius)
             response
         } catch (e: Exception) {
@@ -28,11 +28,11 @@ class RestaurantRepository(private val cacheDao: SearchCacheDao) {
     }
 
     suspend fun getRestaurant(id: String): RestaurantDetailDto {
-        return ApiClient.api.getRestaurant(id)
+        return ApiClient.requireApi().getRestaurant(id)
     }
 
     suspend fun getCategories(): Map<String, String> {
-        return ApiClient.api.getCategories()
+        return ApiClient.requireApi().getCategories()
     }
 
     private suspend fun cacheResults(response: SearchResponseDto, lat: Double, lng: Double, budget: Double, radius: Int) {
@@ -41,7 +41,7 @@ class RestaurantRepository(private val cacheDao: SearchCacheDao) {
             CachedRestaurantEntity(
                 id = r.id, name = r.name, category = r.category,
                 avgPrice = r.avgPrice, distance = r.distance, rating = r.rating,
-                lat = r.lat, lng = r.lng, address = r.address,
+                lat = r.lat, lng = r.lng, address = r.address, photoUrl = r.photoUrl,
                 hasGroupDeal = r.hasGroupDeal, lowestDealPrice = r.lowestDealPrice,
                 dealPlatform = r.dealPlatform,
                 searchLat = lat, searchLng = lng, searchBudget = budget, searchRadius = radius
@@ -58,6 +58,7 @@ class RestaurantRepository(private val cacheDao: SearchCacheDao) {
     private fun CachedRestaurantEntity.toResultDto() = com.foodfinder.app.data.api.dto.RestaurantResultDto(
         id = id, name = name, category = category, avgPrice = avgPrice,
         distance = distance, rating = rating, lat = lat, lng = lng, address = address,
+        photoUrl = photoUrl,
         hasGroupDeal = hasGroupDeal, lowestDealPrice = lowestDealPrice, dealPlatform = dealPlatform
     )
 }

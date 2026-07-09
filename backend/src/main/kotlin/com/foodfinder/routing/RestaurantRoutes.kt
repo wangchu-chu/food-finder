@@ -27,6 +27,8 @@ fun Application.registerRestaurantRoutes() {
                     category = restaurant.category,
                     avgPrice = restaurant.avgPrice,
                     rating = restaurant.rating,
+                    photoUrl = restaurant.photoUrl,
+                    allPhotos = restaurant.allPhotos,
                     lat = restaurant.lat,
                     lng = restaurant.lng,
                     address = restaurant.address,

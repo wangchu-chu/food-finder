@@ -14,6 +14,7 @@ data class CachedRestaurantEntity(
     val lat: Double,
     val lng: Double,
     val address: String,
+    val photoUrl: String?,
     val hasGroupDeal: Boolean,
     val lowestDealPrice: Double?,
     val dealPlatform: String?,

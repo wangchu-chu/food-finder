@@ -2,7 +2,9 @@ package com.foodfinder
 
 import com.foodfinder.config.AppConfig
 import com.foodfinder.data.Database
+import com.foodfinder.routing.registerGeocodeRoutes
 import com.foodfinder.routing.registerSearchRoutes
+import com.foodfinder.routing.registerMapRoutes
 import com.foodfinder.routing.registerRestaurantRoutes
 import com.foodfinder.routing.registerCategoryRoutes
 import com.foodfinder.scheduler.PriceUpdateScheduler
@@ -23,5 +25,7 @@ fun main() {
         registerCategoryRoutes()
         registerSearchRoutes()
         registerRestaurantRoutes()
+        registerGeocodeRoutes()
+        registerMapRoutes()
     }.start(wait = true)
 }
